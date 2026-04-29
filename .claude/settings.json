@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 /Users/al/dev/bmad/_bmad/scripts/resolve_customization.py --skill /Users/al/dev/bmad/.claude/skills/bmad-product-brief --key workflow)",
+      "Skill(update-config)",
+      "Skill(update-config:*)",
+      "Read(//Users/al/.claude/**)",
+      "Read(//System/Library/Sounds/**)",
+      "Bash(sh -c 'afplay /System/Library/Sounds/Glass.aiff &')",
+      "Bash(echo \"exit: $?\")",
+      "WebSearch"
+    ],
+    "additionalDirectories": [
+      "/Users/al/.claude"
+    ]
+  }
+}
