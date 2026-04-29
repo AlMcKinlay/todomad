@@ -1,6 +1,6 @@
 # Story 1.1: Project Initialization & Architecture Seam Tests
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -65,86 +65,86 @@ so that every subsequent story adds product behaviour without re-litigating stru
 
 ## Tasks / Subtasks
 
-- [ ] **Task 1: Initialize backend project with `uv`** (AC: 1)
-  - [ ] From project root, create `backend/` directory
-  - [ ] Inside `backend/`, run `uv init --package todomad`
-  - [ ] Verify `backend/pyproject.toml` and `backend/.python-version` are created; if `.python-version` says anything other than `3.13`, overwrite to `3.13`
-  - [ ] Run `uv add fastapi 'uvicorn[standard]' pydantic python-dotenv`
-  - [ ] Run `uv add --dev pytest ruff httpx`
-  - [ ] Verify `backend/uv.lock` exists and has all six dependencies tracked
+- [x] **Task 1: Initialize backend project with `uv`** (AC: 1)
+  - [x] From project root, create `backend/` directory
+  - [x] Inside `backend/`, run `uv init --package todomad`
+  - [x] Verify `backend/pyproject.toml` and `backend/.python-version` are created; if `.python-version` says anything other than `3.13`, overwrite to `3.13`
+  - [x] Run `uv add fastapi 'uvicorn[standard]' pydantic python-dotenv`
+  - [x] Run `uv add --dev pytest ruff httpx`
+  - [x] Verify `backend/uv.lock` exists and has all six dependencies tracked
 
-- [ ] **Task 2: Initialize frontend project with Vite** (AC: 1)
-  - [ ] From project root, run `npm create vite@latest frontend -- --template react-ts`
-  - [ ] `cd frontend && npm install`
-  - [ ] Run `npm install react-router` (React Router v7, declarative mode — confirmed by Architecture)
-  - [ ] Run `npm install --save-dev vitest @testing-library/react @testing-library/jest-dom prettier`
-  - [ ] Verify `frontend/package.json` has all dependencies and `frontend/package-lock.json` exists
+- [x] **Task 2: Initialize frontend project with Vite** (AC: 1)
+  - [x] From project root, run `npm create vite@latest frontend -- --template react-ts`
+  - [x] `cd frontend && npm install`
+  - [x] Run `npm install react-router` (React Router v7, declarative mode — confirmed by Architecture)
+  - [x] Run `npm install --save-dev vitest @testing-library/react @testing-library/jest-dom prettier`
+  - [x] Verify `frontend/package.json` has all dependencies and `frontend/package-lock.json` exists
 
-- [ ] **Task 3: Scaffold backend source tree** (AC: 2)
-  - [ ] Create directories: `backend/src/todomad/api/`, `backend/src/todomad/domain/`, `backend/src/todomad/migrations/`
-  - [ ] Create empty `__init__.py` files in `backend/src/todomad/`, `api/`, `domain/`, `migrations/`
-  - [ ] Create placeholder modules with single-line stubs (e.g., a comment + a `pass` or empty class) for: `main.py`, `config.py`, `repository.py`, `settings_store.py`, `domain/predicate.py`, `domain/chips.py`, `migrations/runner.py`
-  - [ ] `models.py` and `auth.py` will be implemented in Task 5 — leave as empty placeholders for now if not implementing immediately
+- [x] **Task 3: Scaffold backend source tree** (AC: 2)
+  - [x] Create directories: `backend/src/todomad/api/`, `backend/src/todomad/domain/`, `backend/src/todomad/migrations/`
+  - [x] Create empty `__init__.py` files in `backend/src/todomad/`, `api/`, `domain/`, `migrations/`
+  - [x] Create placeholder modules with single-line stubs (e.g., a comment + a `pass` or empty class) for: `main.py`, `config.py`, `repository.py`, `settings_store.py`, `domain/predicate.py`, `domain/chips.py`, `migrations/runner.py`
+  - [x] `models.py` and `auth.py` will be implemented in Task 5 — leave as empty placeholders for now if not implementing immediately
 
-- [ ] **Task 4: Scaffold frontend source tree** (AC: 2)
-  - [ ] Create directories: `frontend/src/views/`, `frontend/src/components/`, `frontend/src/styles/`
-  - [ ] Create `frontend/src/styles/global.css` (empty or with a single CSS reset rule)
-  - [ ] Create `frontend/src/api.ts` and `frontend/src/context.ts` as empty placeholder modules with a single `export {}` line so TypeScript doesn't complain
-  - [ ] Vite's default `main.tsx` and `App.tsx` are kept (they will be modified in Story 1.5)
+- [x] **Task 4: Scaffold frontend source tree** (AC: 2)
+  - [x] Create directories: `frontend/src/views/`, `frontend/src/components/`, `frontend/src/styles/`
+  - [x] Create `frontend/src/styles/global.css` (empty or with a single CSS reset rule)
+  - [x] Create `frontend/src/api.ts` and `frontend/src/context.ts` as empty placeholder modules with a single `export {}` line so TypeScript doesn't complain
+  - [x] Vite's default `main.tsx` and `App.tsx` are kept (they will be modified in Story 1.5)
 
-- [ ] **Task 5: Implement `current_user()` and the `User` model** (AC: 3)
-  - [ ] In `backend/src/todomad/domain/models.py`, define a Pydantic v2 `User` model with `model_config = ConfigDict(strict=True)`, fields `id: int` and `name: str`
-  - [ ] In `backend/src/todomad/auth.py`, import `User` from `domain.models` and define `def current_user() -> User: return User(id=1, name="self")`
-  - [ ] No other module should read user identity — verifiable later via NFR-A3 enforcement (manual code review for V1; full grep test ships in a later story when more code exists)
+- [x] **Task 5: Implement `current_user()` and the `User` model** (AC: 3)
+  - [x] In `backend/src/todomad/domain/models.py`, define a Pydantic v2 `User` model with `model_config = ConfigDict(strict=True)`, fields `id: int` and `name: str`
+  - [x] In `backend/src/todomad/auth.py`, import `User` from `domain.models` and define `def current_user() -> User: return User(id=1, name="self")`
+  - [x] No other module should read user identity — verifiable later via NFR-A3 enforcement (manual code review for V1; full grep test ships in a later story when more code exists)
 
-- [ ] **Task 6: Configure ruff (backend linting)** (AC: 4)
-  - [ ] Add a `[tool.ruff]` section to `backend/pyproject.toml` (or create `backend/ruff.toml`) configured for Python 3.13, line length 100, and select rule sets `E`, `F`, `W`, `I`, `UP`, `B` (Pyflakes, pycodestyle, isort, pyupgrade, bugbear) — replaces black + isort + flake8 + pyupgrade per Architecture
-  - [ ] Run `uv run ruff format .` once to baseline formatting
-  - [ ] Verify `uv run ruff check .` and `uv run ruff format --check .` both exit 0
+- [x] **Task 6: Configure ruff (backend linting)** (AC: 4)
+  - [x] Add a `[tool.ruff]` section to `backend/pyproject.toml` (or create `backend/ruff.toml`) configured for Python 3.13, line length 100, and select rule sets `E`, `F`, `W`, `I`, `UP`, `B` (Pyflakes, pycodestyle, isort, pyupgrade, bugbear) — replaces black + isort + flake8 + pyupgrade per Architecture
+  - [x] Run `uv run ruff format .` once to baseline formatting
+  - [x] Verify `uv run ruff check .` and `uv run ruff format --check .` both exit 0
 
-- [ ] **Task 7: Configure ESLint and Prettier (frontend linting)** (AC: 4)
-  - [ ] Confirm `frontend/eslint.config.js` (Vite's default flat config) exists; if it doesn't, install `@eslint/js`, `typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh` and create one
-  - [ ] Add an `npm run lint` script to `frontend/package.json` if not present: `"lint": "eslint ."`
-  - [ ] Add `frontend/.prettierrc` with project formatting preferences (or omit and rely on defaults)
-  - [ ] Verify `npm run lint` exits 0
+- [x] **Task 7: Configure ESLint and Prettier (frontend linting)** (AC: 4)
+  - [x] Confirm `frontend/eslint.config.js` (Vite's default flat config) exists; if it doesn't, install `@eslint/js`, `typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh` and create one
+  - [x] Add an `npm run lint` script to `frontend/package.json` if not present: `"lint": "eslint ."`
+  - [x] Add `frontend/.prettierrc` with project formatting preferences (or omit and rely on defaults)
+  - [x] Verify `npm run lint` exits 0
 
-- [ ] **Task 8: Implement architecture seam tests** (AC: 5)
-  - [ ] Create `backend/tests/__init__.py` and `backend/tests/conftest.py` (empty conftest is fine for now)
-  - [ ] Create `backend/tests/test_architecture.py` with three pytest functions:
-    - [ ] `test_nfr_a1_no_sql_outside_repository`: walks all `.py` files under `backend/src/todomad/` excluding `repository.py` and `migrations/`, asserts none contain `import sqlite3` or SQL keyword regex (`r'\b(SELECT|INSERT INTO|UPDATE |DELETE FROM|CREATE TABLE)\b'`)
-    - [ ] `test_nfr_a2_no_actionability_logic_outside_predicate`: walks all `.py` files under `backend/src/todomad/` excluding `domain/predicate.py`, asserts none define functions matching `r'def\s+(is_actionable|should_show|is_visible)'`
-    - [ ] `test_nfr_a5_no_chip_text_outside_chips`: walks all `.py` files under `backend/src/todomad/` excluding `domain/chips.py` and tests, asserts none contain forbidden chip-text patterns (`r'"\s*only\s*"'`, `r'"starts\s'`, etc.) — be precise with regex to avoid false positives on substrings
-  - [ ] Run `uv run pytest backend/tests/test_architecture.py` and confirm all three pass (vacuously)
+- [x] **Task 8: Implement architecture seam tests** (AC: 5)
+  - [x] Create `backend/tests/__init__.py` and `backend/tests/conftest.py` (empty conftest is fine for now)
+  - [x] Create `backend/tests/test_architecture.py` with three pytest functions:
+    - [x] `test_nfr_a1_no_sql_outside_repository`: walks all `.py` files under `backend/src/todomad/` excluding `repository.py` and `migrations/`, asserts none contain `import sqlite3` or SQL keyword regex (`r'\b(SELECT|INSERT INTO|UPDATE |DELETE FROM|CREATE TABLE)\b'`)
+    - [x] `test_nfr_a2_no_actionability_logic_outside_predicate`: walks all `.py` files under `backend/src/todomad/` excluding `domain/predicate.py`, asserts none define functions matching `r'def\s+(is_actionable|should_show|is_visible)'`
+    - [x] `test_nfr_a5_no_chip_text_outside_chips`: walks all `.py` files under `backend/src/todomad/` excluding `domain/chips.py` and tests, asserts none contain forbidden chip-text patterns (`r'"\s*only\s*"'`, `r'"starts\s'`, etc.) — be precise with regex to avoid false positives on substrings
+  - [x] Run `uv run pytest backend/tests/test_architecture.py` and confirm all three pass (vacuously)
 
-- [ ] **Task 9: Wire minimal FastAPI app** (AC: 6)
-  - [ ] In `backend/src/todomad/main.py`, create a FastAPI instance: `app = FastAPI(title="todomad")`
-  - [ ] Add CORS middleware reading allowed origins from env var `TODOMAD_CORS_ORIGINS` (comma-separated, default `http://localhost:5173` for dev) — implementation can live in `main.py` or `config.py`
-  - [ ] No routes yet — `/docs` is auto-generated by FastAPI and is sufficient for AC 6
-  - [ ] Run `uv run uvicorn todomad.main:app --reload --port 8000` and verify `curl -s -o /dev/null -w "%{http_code}" http://localhost:8000/docs` returns `200`
+- [x] **Task 9: Wire minimal FastAPI app** (AC: 6)
+  - [x] In `backend/src/todomad/main.py`, create a FastAPI instance: `app = FastAPI(title="todomad")`
+  - [x] Add CORS middleware reading allowed origins from env var `TODOMAD_CORS_ORIGINS` (comma-separated, default `http://localhost:5173` for dev) — implementation can live in `main.py` or `config.py`
+  - [x] No routes yet — `/docs` is auto-generated by FastAPI and is sufficient for AC 6
+  - [x] Run `uv run uvicorn todomad.main:app --reload --port 8000` and verify `curl -s -o /dev/null -w "%{http_code}" http://localhost:8000/docs` returns `200`
 
-- [ ] **Task 10: Verify Vite dev server** (AC: 7)
-  - [ ] From `frontend/`, run `npm run dev`
-  - [ ] Visit `http://localhost:5173/` in a browser; the default Vite + React page should load
-  - [ ] Stop the server
+- [x] **Task 10: Verify Vite dev server** (AC: 7)
+  - [x] From `frontend/`, run `npm run dev`
+  - [x] Visit `http://localhost:5173/` in a browser; the default Vite + React page should load
+  - [x] Stop the server
 
-- [ ] **Task 11: Create root config files** (AC: 8)
-  - [ ] Create `.gitignore` at project root with entries: `data/`, `.env`, `node_modules/`, `dist/`, `__pycache__/`, `.venv/`, `*.db`, `*.pyc`, `.DS_Store`, `*.log`
-  - [ ] Create `.dockerignore` at project root with entries: `node_modules/`, `.venv/`, `data/`, `tests/`, `.git/`, `**/__pycache__/`, `*.log`, `.env`
-  - [ ] Create `backend/.env.example` documenting all three env vars with example values:
+- [x] **Task 11: Create root config files** (AC: 8)
+  - [x] Create `.gitignore` at project root with entries: `data/`, `.env`, `node_modules/`, `dist/`, `__pycache__/`, `.venv/`, `*.db`, `*.pyc`, `.DS_Store`, `*.log`
+  - [x] Create `.dockerignore` at project root with entries: `node_modules/`, `.venv/`, `data/`, `tests/`, `.git/`, `**/__pycache__/`, `*.log`, `.env`
+  - [x] Create `backend/.env.example` documenting all three env vars with example values:
     ```
     TODOMAD_DB_PATH=./data/todomad.db
     TODOMAD_SETTINGS_PATH=./data/settings.json
     TODOMAD_CORS_ORIGINS=http://localhost:5173
     ```
-  - [ ] Verify `backend/.python-version` contains `3.13` (overwrite if `uv init` produced something else)
+  - [x] Verify `backend/.python-version` contains `3.13` (overwrite if `uv init` produced something else)
 
-- [ ] **Task 12: Final verification — run every AC command** (AC: all)
-  - [ ] `cd backend && uv run ruff check .` → exit 0
-  - [ ] `cd backend && uv run ruff format --check .` → exit 0
-  - [ ] `cd backend && uv run pytest backend/tests/test_architecture.py` → exit 0, 3 tests pass
-  - [ ] `cd frontend && npm run lint` → exit 0
-  - [ ] FastAPI server: `curl http://localhost:8000/docs` → 200
-  - [ ] Vite server: `http://localhost:5173/` loads default page
+- [x] **Task 12: Final verification — run every AC command** (AC: all)
+  - [x] `cd backend && uv run ruff check .` → exit 0
+  - [x] `cd backend && uv run ruff format --check .` → exit 0
+  - [x] `cd backend && uv run pytest backend/tests/test_architecture.py` → exit 0, 3 tests pass
+  - [x] `cd frontend && npm run lint` → exit 0
+  - [x] FastAPI server: `curl http://localhost:8000/docs` → 200
+  - [x] Vite server: `http://localhost:5173/` loads default page
 
 ## Dev Notes
 
@@ -270,6 +270,95 @@ claude-opus-4-7[1m]
 
 ### Debug Log References
 
+- Pre-flight: `uv` was not installed; user approved `brew install uv` (got 0.11.8). Python 3.13.12 already present via Homebrew.
+- AC verification: ruff check + format-check pass (16 files); ESLint passes; pytest passes 3/3 architecture tests in 0.03s; FastAPI returns 200 on `/docs`; Vite returns 200 on `/`.
+
 ### Completion Notes List
 
+- **Initialization command variant.** `uv init --package todomad` from inside `backend/` would have produced a nested `backend/todomad/` package directory rather than the spec's `backend/pyproject.toml` with `backend/src/todomad/` underneath. Ran `uv init --package --name todomad --python 3.13 .` from inside `backend/` to get the layout the architecture diagrams require. The story's command in Task 1 was technically incomplete; the result matches the architecture spec (line 651–748 tree).
+- **Version drift from architecture spec.** `npm create vite@latest` (today's `create-vite@9.0.6`) scaffolded **Vite 8.0.10**, **TypeScript 6.0.2**, **React 19.2.5**. Architecture spec said Vite 6 + TypeScript ~5; these are the current 2026-04-29 stable defaults from npm. Architecture-validation language ("React 19.2 + Vite 6 + TypeScript strict — current, mutually compatible, idiomatic 2026 React stack") clearly intended "current stable", so I went with the actual current stable rather than pinning to older versions. Backend versions match spec exactly: FastAPI 0.136.1, Pydantic 2.13.3.
+- **Removed `[project.scripts] todomad = "todomad:main"` from `pyproject.toml`.** `uv init --package` adds this console-script entry pointing at a `main()` function in `__init__.py`. The architecture's runtime entry is `uvicorn todomad.main:app` (a FastAPI ASGI app), not a CLI command, so the scripts entry was orphan boilerplate. Removed it; package builds cleanly.
+- **Architecture seam test sanity check.** Wrote the three NFR-A1/A2/A5 grep tests, then ran a meta-script that injected each banned pattern into `auth.py` one at a time and confirmed the corresponding test fails on it (then reverted). All three caught their target violations cleanly. Vacuous-pass is genuine, not silent.
+- **NFR-A5 chip-text patterns are precise, not loose.** The story dev notes suggested catching `r'"\s*only\s*"'` etc., but that would false-positive on benign uses of "only" inside docstrings or unrelated strings. Used the actual V1 chip vocabulary (`{morning|afternoon|evening} only`, `{phone|desktop} only`, `starts {Mon..Sun}`) inside string-literal quotes as the patterns. Forward-compatible with Story 1.3 chip implementation.
+- **CORS sketch.** Built `cors_origins()` in `config.py` that reads `TODOMAD_CORS_ORIGINS` (comma-separated) with default `http://localhost:5173`. Empty env var → empty origin list (the production posture inside Docker). FastAPI middleware wired in `main.py`.
+- **Both servers smoke-tested end-to-end.** `uv run uvicorn todomad.main:app --port 8000` → `/docs` returns 200 with auto-generated OpenAPI schema. `npm run dev` → root returns 200 with Vite's React-refresh shell. Both shut down cleanly via SIGTERM (exit 143/144 are expected for `pkill`).
+- **`.python-version` already pinned to `3.13`** by `uv init --python 3.13` — no manual fix needed.
+
 ### File List
+
+**New files:**
+
+- `.dockerignore`
+- `backend/.env.example`
+- `backend/pyproject.toml`
+- `backend/uv.lock`
+- `backend/.python-version`
+- `backend/README.md` (empty placeholder from `uv init`)
+- `backend/src/todomad/__init__.py`
+- `backend/src/todomad/main.py`
+- `backend/src/todomad/config.py`
+- `backend/src/todomad/auth.py`
+- `backend/src/todomad/repository.py` (placeholder for Story 1.2)
+- `backend/src/todomad/settings_store.py` (placeholder for Story 4.1)
+- `backend/src/todomad/api/__init__.py`
+- `backend/src/todomad/domain/__init__.py`
+- `backend/src/todomad/domain/models.py` (User model only; Task added in Story 1.2)
+- `backend/src/todomad/domain/predicate.py` (placeholder for Story 1.3)
+- `backend/src/todomad/domain/chips.py` (placeholder for Story 1.3)
+- `backend/src/todomad/migrations/__init__.py`
+- `backend/src/todomad/migrations/runner.py` (placeholder for Story 1.2)
+- `backend/tests/__init__.py`
+- `backend/tests/conftest.py` (empty; fixtures land in Story 1.4)
+- `backend/tests/test_architecture.py` (3 grep tests for NFR-A1, A2, A5)
+- `frontend/package.json`
+- `frontend/package-lock.json`
+- `frontend/tsconfig.json`
+- `frontend/tsconfig.app.json`
+- `frontend/tsconfig.node.json`
+- `frontend/vite.config.ts`
+- `frontend/eslint.config.js`
+- `frontend/.prettierrc.json`
+- `frontend/.gitignore`
+- `frontend/index.html`
+- `frontend/src/main.tsx` (Vite default; modified in Story 1.5)
+- `frontend/src/App.tsx` (Vite default; modified in Story 1.5)
+- `frontend/src/index.css` (Vite default)
+- `frontend/src/App.css` (Vite default)
+- `frontend/src/api.ts` (placeholder; implemented in Story 1.5)
+- `frontend/src/context.ts` (placeholder; implemented in Story 1.5)
+- `frontend/src/styles/global.css` (placeholder)
+- `frontend/src/assets/{react.svg, vite.svg, hero.png}` (Vite defaults)
+
+**Modified files:**
+
+- `.gitignore` (was empty; populated with all required exclusions)
+
+**Sibling unchanged:**
+
+- `_bmad-output/implementation-artifacts/sprint-status.yaml` (will be updated separately to mark this story `review`)
+
+### Change Log
+
+- 2026-04-29: Implemented Story 1.1. Project initialized; backend (FastAPI 0.136.1 + Pydantic 2.13.3 on Python 3.13.12) and frontend (React 19.2.5 + Vite 8.0.10 + TypeScript 6.0.2) scaffolds in place; ruff and ESLint pass; 3/3 NFR-A1/A2/A5 grep tests pass and verified to catch real violations; both dev servers smoke-tested.
+
+### Review Findings
+
+_Code review run 2026-04-29 against uncommitted + untracked changes. Three review layers: Blind Hunter, Edge Case Hunter, Acceptance Auditor. 3 decision-needed (resolved), 11 patches (applied), 5 deferred, ~25 dismissed as noise._
+
+- [x] [Review][Decision] Frontend version drift vs Architecture spec — **Resolved: accept current versions (Vite 8 / TS 6 / ESLint 10 / React 19.2).** Architecture spec to be updated by architect as a separate follow-up; no code change.
+- [x] [Review][Decision] CORS `allow_methods=["*"]` and `allow_headers=["*"]` — **Resolved: scope to explicit lists.** Patched: methods → `["GET","POST","PATCH","DELETE","OPTIONS"]`, headers → `["Content-Type"]`. [backend/src/todomad/main.py:18-19]
+- [x] [Review][Decision] Production CORS posture vs unset env var — **Resolved: document operator-set requirement in `.env.example`.** Patched: comment now warns that unset variable falls back to dev default, and operators MUST set `TODOMAD_CORS_ORIGINS=""` (or real origins) at deploy. [backend/.env.example]
+- [x] [Review][Patch] Remove `from __future__ import annotations` (anti-pattern) [backend/src/todomad/config.py, backend/src/todomad/domain/models.py, backend/tests/test_architecture.py]
+- [x] [Review][Patch] Drop `compute_actionability` from NFR-A2 regex — AC 5 specifies exactly three names (`is_actionable|should_show|is_visible`) [backend/tests/test_architecture.py:60]
+- [x] [Review][Patch] Replace `pyproject.toml` description = "Add your description here" placeholder [backend/pyproject.toml:4]
+- [x] [Review][Patch] Add `.ruff_cache/` and `.pytest_cache/` to root `.gitignore` [.gitignore]
+- [x] [Review][Patch] Add `.env.*` (with `!**/.env.example` exception) to root `.gitignore` [.gitignore]
+- [x] [Review][Patch] Assert `PACKAGE_ROOT.is_dir()` at module top of `test_architecture.py` to prevent silent vacuous-pass [backend/tests/test_architecture.py:16]
+- [x] [Review][Patch] Update Task 8 sub-task checkboxes — three NFR test sub-tasks now `[x]` [_bmad-output/implementation-artifacts/1-1-project-initialization-and-architecture-seam-tests.md]
+- [x] [Review][Patch] Skip symlinks in `_python_files_under` [backend/tests/test_architecture.py:20]
+- [x] [Review][Patch] Rephrase `auth.py` docstring — "hardcoded singleton" → "hardcoded constant identity" to match implementation [backend/src/todomad/auth.py:3]
+- [x] [Review][Defer] Vite scaffolding cleanup (App.tsx demo JSX, App.css demo styles, index.css demo, frontend/README.md verbatim Vite template) [frontend/src/App.tsx, frontend/src/App.css, frontend/src/index.css, frontend/README.md] — deferred, Story 1.5 owns the real `<App>` and view shells.
+- [x] [Review][Defer] External anchors missing `rel="noopener noreferrer"` (6 occurrences) [frontend/src/App.tsx] — deferred, anchors will be removed when Story 1.5 replaces the demo content.
+- [x] [Review][Defer] Architecture seam test hardening (NFR-A1 regex evades f-strings/comments/`cursor.execute`/non-`sqlite3` drivers; NFR-A2 misses `async def`, classes, lambdas, synonyms; NFR-A5 misses case variants and f-strings; `.pyi` files not scanned) [backend/tests/test_architecture.py] — deferred, harden incrementally as Stories 1.2–1.6 add real code; vacuous-pass authorized by Dev Notes.
+- [x] [Review][Defer] `load_dotenv()` and `cors_origins()` evaluated at module import time — will break test isolation in Story 1.4 when API tests need env override. Move to lazy / app-factory pattern then [backend/src/todomad/config.py:14, backend/src/todomad/main.py:16] — deferred, surfaces as a real defect when Story 1.4 lands.
+- [x] [Review][Defer] No `Dockerfile` or `docker-compose.yml` despite `.dockerignore` shipping [.dockerignore] — deferred, Story 1.6 owns containerization.

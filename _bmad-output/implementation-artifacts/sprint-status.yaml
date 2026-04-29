@@ -43,7 +43,7 @@ story_location: "{project-root}/_bmad-output/implementation-artifacts"
 
 development_status:
   epic-1: in-progress
-  1-1-project-initialization-and-architecture-seam-tests: ready-for-dev
+  1-1-project-initialization-and-architecture-seam-tests: done
   1-2-schema-migrations-and-repository: backlog
   1-3-predicate-and-chip-vocabulary-test-first: backlog
   1-4-task-crud-api-and-list-endpoint-with-predicate-annotation: backlog
