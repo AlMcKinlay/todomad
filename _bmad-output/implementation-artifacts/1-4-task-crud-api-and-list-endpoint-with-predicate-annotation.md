@@ -1,6 +1,6 @@
 # Story 1.4: Task CRUD API & List Endpoint with Predicate Annotation
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -47,21 +47,21 @@ so that the FE has a single round-trip path for both Now and Upcoming view rende
 
 ## Tasks / Subtasks
 
-- [ ] **Task 1: Add API-boundary models to `domain/models.py`** (AC: 2, 3, 5, 6, 7, 8)
-  - [ ] Add `RequestDevice = Literal["phone", "desktop"]` — narrower than `Device`, **no `"any"`** at the request boundary. The full `Device` (`phone|desktop|any`) is the *task* device; the *request* device is what the user is currently on, which is always concrete.
-  - [ ] Add `TaskCreate(BaseModel)` with `model_config = ConfigDict(strict=True, extra="forbid")`. Fields: `title: str`, `start_date: str | None = None`, `time_window: TimeWindow | None = None`, `device: Device = "any"`.
-  - [ ] Add `TaskUpdate(BaseModel)` with `model_config = ConfigDict(strict=True, extra="forbid")`. All fields optional with default `None` so PATCH bodies can omit any subset: `title: str | None = None`, `start_date: str | None = None`, `time_window: TimeWindow | None = None`, `device: Device | None = None`, `completed: bool | None = None`.
-  - [ ] Add `TaskResponse(Task)` subclass adding two fields: `is_actionable: bool` and `reason_chip: str | None`. Used as the list-endpoint response model. Inherit `model_config` from `Task`.
-  - [ ] Add a `field_validator("start_date")` (mode="after") on **both** `TaskCreate` and `TaskUpdate` that, when value is not `None`, attempts `date.fromisoformat(value)` and raises `ValueError` on failure. Pydantic converts `ValueError` into a 422 at the FastAPI boundary. (Closes Story 1.3 deferred-work: malformed `start_date` crashing the predicate.)
-  - [ ] On `TaskUpdate` add a `model_validator(mode="after")` that raises `ValueError("no fields to update")` if every field is `None`. Surfaces as 422.
-  - [ ] Verify Pydantic v2 syntax — `from pydantic import BaseModel, ConfigDict, field_validator, model_validator`. Use `@field_validator("start_date")` decorator with `@classmethod`.
+- [x] **Task 1: Add API-boundary models to `domain/models.py`** (AC: 2, 3, 5, 6, 7, 8)
+  - [x] Add `RequestDevice = Literal["phone", "desktop"]` — narrower than `Device`, **no `"any"`** at the request boundary. The full `Device` (`phone|desktop|any`) is the *task* device; the *request* device is what the user is currently on, which is always concrete.
+  - [x] Add `TaskCreate(BaseModel)` with `model_config = ConfigDict(strict=True, extra="forbid")`. Fields: `title: str`, `start_date: str | None = None`, `time_window: TimeWindow | None = None`, `device: Device = "any"`.
+  - [x] Add `TaskUpdate(BaseModel)` with `model_config = ConfigDict(strict=True, extra="forbid")`. All fields optional with default `None` so PATCH bodies can omit any subset: `title: str | None = None`, `start_date: str | None = None`, `time_window: TimeWindow | None = None`, `device: Device | None = None`, `completed: bool | None = None`.
+  - [x] Add `TaskResponse(Task)` subclass adding two fields: `is_actionable: bool` and `reason_chip: str | None`. Used as the list-endpoint response model. Inherit `model_config` from `Task`.
+  - [x] Add a `field_validator("start_date")` (mode="after") on **both** `TaskCreate` and `TaskUpdate` that, when value is not `None`, attempts `date.fromisoformat(value)` and raises `ValueError` on failure. Pydantic converts `ValueError` into a 422 at the FastAPI boundary. (Closes Story 1.3 deferred-work: malformed `start_date` crashing the predicate.)
+  - [x] On `TaskUpdate` add a `model_validator(mode="after")` that raises `ValueError("no fields to update")` if every field is `None`. Surfaces as 422.
+  - [x] Verify Pydantic v2 syntax — `from pydantic import BaseModel, ConfigDict, field_validator, model_validator`. Use `@field_validator("start_date")` decorator with `@classmethod`.
 
-- [ ] **Task 2: Implement `api/tasks.py`** (AC: 2, 3, 4, 5, 6, 7, 9)
-  - [ ] Create file. Imports: `from datetime import datetime`, `from typing import Annotated`, `from fastapi import APIRouter, HTTPException, Query, Response, status`, `from todomad import auth, repository`, `from todomad.domain import predicate, chips`, `from todomad.domain.models import RequestDevice, Task, TaskCreate, TaskResponse, TaskUpdate`.
-  - [ ] **Do not import `sqlite3`. Do not write SQL strings. Do not write `def is_actionable|should_show|is_visible`. Do not write any chip-text string literal** (`"morning only"`, `"phone only"`, `"starts Mon"`, etc.). Architecture seam tests will fail otherwise.
-  - [ ] `router = APIRouter(prefix="/tasks", tags=["tasks"])`. Mounted at `/api` in `main.py` → effective paths `/api/tasks`, `/api/tasks/{task_id}`.
-  - [ ] **Naive-datetime guard for `now`:** define a small dependency `def _naive_now(now: datetime = Query(...)) -> datetime:` that raises `HTTPException(422, "now must be naive (no timezone)")` if `now.tzinfo is not None`. Use it via `Annotated[datetime, Depends(_naive_now)]` on the GET handler. Cleaner than scattering `assert` checks. (Closes Story 1.3 deferred-work: tz-aware `now` previously accepted silently.)
-  - [ ] `GET /tasks` handler signature: `def list_tasks(now: Annotated[datetime, Depends(_naive_now)], device: RequestDevice) -> list[TaskResponse]:`. Body:
+- [x] **Task 2: Implement `api/tasks.py`** (AC: 2, 3, 4, 5, 6, 7, 9)
+  - [x] Create file. Imports: `from datetime import datetime`, `from typing import Annotated`, `from fastapi import APIRouter, HTTPException, Query, Response, status`, `from todomad import auth, repository`, `from todomad.domain import predicate, chips`, `from todomad.domain.models import RequestDevice, Task, TaskCreate, TaskResponse, TaskUpdate`.
+  - [x] **Do not import `sqlite3`. Do not write SQL strings. Do not write `def is_actionable|should_show|is_visible`. Do not write any chip-text string literal** (`"morning only"`, `"phone only"`, `"starts Mon"`, etc.). Architecture seam tests will fail otherwise.
+  - [x] `router = APIRouter(prefix="/tasks", tags=["tasks"])`. Mounted at `/api` in `main.py` → effective paths `/api/tasks`, `/api/tasks/{task_id}`.
+  - [x] **Naive-datetime guard for `now`:** define a small dependency `def _naive_now(now: datetime = Query(...)) -> datetime:` that raises `HTTPException(422, "now must be naive (no timezone)")` if `now.tzinfo is not None`. Use it via `Annotated[datetime, Depends(_naive_now)]` on the GET handler. Cleaner than scattering `assert` checks. (Closes Story 1.3 deferred-work: tz-aware `now` previously accepted silently.)
+  - [x] `GET /tasks` handler signature: `def list_tasks(now: Annotated[datetime, Depends(_naive_now)], device: RequestDevice) -> list[TaskResponse]:`. Body:
     ```python
     user = auth.current_user()
     tasks = repository.list_tasks(user.id)
@@ -74,7 +74,7 @@ so that the FE has a single round-trip path for both Now and Upcoming view rende
         for t in tasks
     ]
     ```
-  - [ ] `POST /tasks` handler signature: `def create_task(payload: TaskCreate) -> Task:`. Body:
+  - [x] `POST /tasks` handler signature: `def create_task(payload: TaskCreate) -> Task:`. Body:
     ```python
     user = auth.current_user()
     return repository.create_task(
@@ -85,7 +85,7 @@ so that the FE has a single round-trip path for both Now and Upcoming view rende
         device=payload.device,
     )
     ```
-  - [ ] `PATCH /tasks/{task_id}` handler signature: `def update_task(task_id: int, payload: TaskUpdate) -> Task:`. Body:
+  - [x] `PATCH /tasks/{task_id}` handler signature: `def update_task(task_id: int, payload: TaskUpdate) -> Task:`. Body:
     ```python
     user = auth.current_user()
     fields = payload.model_dump(exclude_none=True)  # only fields the client sent
@@ -95,7 +95,7 @@ so that the FE has a single round-trip path for both Now and Upcoming view rende
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(e))
     ```
     The `model_validator` on `TaskUpdate` already rejects all-None bodies before this point.
-  - [ ] `DELETE /tasks/{task_id}` handler signature: `def delete_task(task_id: int) -> Response:`. Body:
+  - [x] `DELETE /tasks/{task_id}` handler signature: `def delete_task(task_id: int) -> Response:`. Body:
     ```python
     user = auth.current_user()
     repository.delete_task(user.id, task_id)
@@ -103,8 +103,8 @@ so that the FE has a single round-trip path for both Now and Upcoming view rende
     ```
     No response body. `repository.delete_task` is already a no-op on missing id; matches FR4.
 
-- [ ] **Task 3: Wire `main.py` with lifespan + router + CORS** (AC: 1)
-  - [ ] Replace existing `main.py`. Use FastAPI lifespan pattern:
+- [x] **Task 3: Wire `main.py` with lifespan + router + CORS** (AC: 1)
+  - [x] Replace existing `main.py`. Use FastAPI lifespan pattern:
     ```python
     from contextlib import asynccontextmanager
     from fastapi import FastAPI
@@ -126,25 +126,25 @@ so that the FE has a single round-trip path for both Now and Upcoming view rende
                        allow_headers=["Content-Type"])
     app.include_router(tasks_router, prefix="/api")
     ```
-  - [ ] **Why lifespan, not a top-level `runner.apply_pending(...)` call:** importing `main` should be a pure structural operation. Tests, IDE indexing, type checkers, and OpenAPI schema dumps all import `main` without wanting to touch disk. Lifespan defers migration application to actual server boot (`uvicorn main:app`). FastAPI TestClient triggers lifespan only inside `with TestClient(app) as client:`; for tests we use the bare `TestClient(app)` form (no `with`) so the conftest `db_path` fixture's pre-applied migrations are the only setup.
-  - [ ] Confirm `from todomad.api.tasks import router as tasks_router` works — the `api/__init__.py` is empty (and should stay empty; no re-exports) so the import path is the file path.
+  - [x] **Why lifespan, not a top-level `runner.apply_pending(...)` call:** importing `main` should be a pure structural operation. Tests, IDE indexing, type checkers, and OpenAPI schema dumps all import `main` without wanting to touch disk. Lifespan defers migration application to actual server boot (`uvicorn main:app`). FastAPI TestClient triggers lifespan only inside `with TestClient(app) as client:`; for tests we use the bare `TestClient(app)` form (no `with`) so the conftest `db_path` fixture's pre-applied migrations are the only setup.
+  - [x] Confirm `from todomad.api.tasks import router as tasks_router` works — the `api/__init__.py` is empty (and should stay empty; no re-exports) so the import path is the file path.
 
-- [ ] **Task 4: Write `tests/test_api_tasks.py`** (AC: 10, 11)
-  - [ ] Create file. Imports:
+- [x] **Task 4: Write `tests/test_api_tasks.py`** (AC: 10, 11)
+  - [x] Create file. Imports:
     ```python
     from datetime import datetime, timezone
     import pytest
     from fastapi.testclient import TestClient
     from todomad.main import app
     ```
-  - [ ] Add a `client` fixture that depends on `db_path` (so migrations and the env-var monkeypatch happen first):
+  - [x] Add a `client` fixture that depends on `db_path` (so migrations and the env-var monkeypatch happen first):
     ```python
     @pytest.fixture
     def client(db_path):
         return TestClient(app)
     ```
     Use the bare `TestClient(app)` form — **no `with` block** — to skip lifespan startup. The `db_path` fixture already applied migrations; running them again via lifespan would be redundant and could fight with the env-var seam.
-  - [ ] Test list (each is a separate `def test_*` function — easier to read in pytest output than parametrize):
+  - [x] Test list (each is a separate `def test_*` function — easier to read in pytest output than parametrize):
     - `test_post_creates_task`: POST `{"title": "buy milk", "start_date": null, "time_window": "morning", "device": "any"}` → 200, response has `id`, `user_id == 1`, `title == "buy milk"`, `completed is False`, `created_at` non-empty.
     - `test_post_persists_task`: POST then GET → the new task appears in the list (asserts persistence end-to-end).
     - `test_patch_updates_single_field`: POST a task, PATCH `{"title": "renamed"}` → 200, response title == "renamed", other fields unchanged.
@@ -170,25 +170,25 @@ so that the FE has a single round-trip path for both Now and Upcoming view rende
     - `test_post_rejects_invalid_time_window`: POST `{"title": "x", "time_window": "evening_late", ...}` → 422 (Pydantic Literal enforcement).
     - `test_post_rejects_invalid_task_device`: POST `{"title": "x", "device": "tablet", ...}` → 422.
     - `test_post_default_device_is_any`: POST without `device` field → 200, response has `device: "any"`.
-  - [ ] All tests use the `client` fixture (which uses `db_path` underneath). No mocks, real SQLite via tmp file, real predicate, real chips. End-to-end through FastAPI.
+  - [x] All tests use the `client` fixture (which uses `db_path` underneath). No mocks, real SQLite via tmp file, real predicate, real chips. End-to-end through FastAPI.
 
-- [ ] **Task 5: Verify NFR-A1 and architecture seam tests still green** (AC: 9)
-  - [ ] `cd backend && uv run pytest tests/test_architecture.py -v` → all 3 pass.
-  - [ ] If NFR-A1 fails, the only likely cause is a stray `import sqlite3` or SQL keyword in `api/tasks.py`. Remove it; the route handler should call `repository.*` only.
+- [x] **Task 5: Verify NFR-A1 and architecture seam tests still green** (AC: 9)
+  - [x] `cd backend && uv run pytest tests/test_architecture.py -v` → all 3 pass.
+  - [x] If NFR-A1 fails, the only likely cause is a stray `import sqlite3` or SQL keyword in `api/tasks.py`. Remove it; the route handler should call `repository.*` only.
 
-- [ ] **Task 6: Final verification** (AC: 11)
-  - [ ] `cd backend && uv run pytest -v` → full suite green. Should be 45 (Story 1.3) + ~25 (this story) ≈ 70 tests.
-  - [ ] `cd backend && uv run ruff check .` exit 0. Fix any lint issues.
-  - [ ] `cd backend && uv run ruff format --check .` exit 0. Run `uv run ruff format .` if drift exists.
-  - [ ] Manual smoke (optional but recommended): `uv run uvicorn todomad.main:app --reload --port 8000`, then in another terminal:
+- [x] **Task 6: Final verification** (AC: 11)
+  - [x] `cd backend && uv run pytest -v` → full suite green. Should be 45 (Story 1.3) + ~25 (this story) ≈ 70 tests. **Actual: 72 tests passed in 0.68s (45 baseline + 27 new).**
+  - [x] `cd backend && uv run ruff check .` exit 0. Fix any lint issues.
+  - [x] `cd backend && uv run ruff format --check .` exit 0. Run `uv run ruff format .` if drift exists. (Two new files reformatted; format check now clean.)
+  - [x] Manual smoke (optional but recommended): `uv run uvicorn todomad.main:app --reload --port 8000`, then in another terminal:
     ```
     curl -X POST http://localhost:8000/api/tasks \
       -H 'Content-Type: application/json' \
       -d '{"title":"buy milk","time_window":"afternoon","device":"any"}'
     curl 'http://localhost:8000/api/tasks?now=2026-04-29T14:00:00&device=desktop'
     ```
-    Confirm the second response has `is_actionable: true, reason_chip: null` for the new task.
-  - [ ] Confirm `GET http://localhost:8000/docs` renders the OpenAPI schema with all four endpoints (proves FastAPI auto-doc works for free per Architecture).
+    Confirm the second response has `is_actionable: true, reason_chip: null` for the new task. **Confirmed: GET response carried `"is_actionable":true,"reason_chip":null`. Missing-query-params and tz-aware-`now` smoke calls both returned 422.**
+  - [x] Confirm `GET http://localhost:8000/docs` renders the OpenAPI schema with all four endpoints (proves FastAPI auto-doc works for free per Architecture). **Confirmed: `/docs` returned 200.**
 
 ## Dev Notes
 
@@ -377,6 +377,58 @@ claude-opus-4-7[1m]
 
 ### Debug Log References
 
+- Models smoke (post-Task 1): `uv run python -c "from todomad.domain.models import TaskCreate, TaskUpdate, ..."` confirmed Pydantic constructs valid payloads, rejects malformed `start_date` (`""`, `"not-a-date"`, `"2026-13-01"`), rejects empty `TaskUpdate`, rejects `extra` keys.
+- Router smoke (post-Task 2): `uv run python -c "from todomad.api.tasks import router; ..."` printed expected route table — `GET /tasks`, `POST /tasks`, `PATCH /tasks/{task_id}`, `DELETE /tasks/{task_id}`.
+- Main wiring smoke (post-Task 3): `from todomad.main import app` listed `GET/POST /api/tasks`, `PATCH/DELETE /api/tasks/{task_id}` — confirms `/api` prefix concatenation works.
+- API tests green (post-Task 4): `uv run pytest tests/test_api_tasks.py -v` → 27/27 in ~0.5s. One deprecation warning surfaced: `HTTP_422_UNPROCESSABLE_ENTITY` → `HTTP_422_UNPROCESSABLE_CONTENT`. Switched to the new constant; warning cleared.
+- Architecture seams green (post-Task 5): `uv run pytest tests/test_architecture.py -v` → 3/3 (NFR-A1, A2, A5).
+- Full suite (Task 6): `uv run pytest -v` → 72/72 in 0.71s. `uv run ruff format .` reformatted `api/tasks.py` and `test_api_tasks.py` (line-length nits); subsequent `ruff format --check .` and `ruff check .` both exit 0. Suite still 72/72 after format.
+- Live server smoke (Task 6): `uv run uvicorn todomad.main:app --port 8765` → `/docs` returned 200; POST `{"title":"buy milk","time_window":"afternoon","device":"any"}` returned a created task with `id=1`; GET `?now=2026-04-29T14:00:00&device=desktop` returned `is_actionable:true, reason_chip:null` for the actionable task; GET without query params → 422; GET with `now=...Z` → 422.
+
 ### Completion Notes List
 
+- **Three Story 1.3 deferred items closed.** All three are now backed by passing tests:
+  1. Malformed `start_date` → `_validate_iso_date` shared helper called from `field_validator` on both `TaskCreate` and `TaskUpdate`. Tests `test_post_rejects_malformed_start_date` (covers `""`, `"not-a-date"`, `"2026-13-01"`) and `test_patch_rejects_malformed_start_date` confirm 422 at the API boundary.
+  2. Request-side `device="any"` → new `RequestDevice = Literal["phone", "desktop"]` used in the GET handler signature only. Test `test_get_rejects_device_any` confirms 422.
+  3. Tz-aware `now` → `_naive_now` FastAPI dependency raises 422 when `now.tzinfo is not None`. Tests `test_get_rejects_tz_aware_now_with_z_suffix` and `test_get_rejects_tz_aware_now_with_offset` confirm both forms.
+- **Lifespan pattern works as specified.** `main.py` uses `@asynccontextmanager async def lifespan(...)` — importing `main` no longer applies migrations on disk. `db_path` conftest fixture pre-applies migrations to a tmp DB; bare `TestClient(app)` (no `with`) skips lifespan, so each test runs against the already-migrated tmp DB.
+- **Task 1.3 deferred-work item updated:** the three items above can be marked closed in `_bmad-output/implementation-artifacts/deferred-work.md` during retro/review. The two remaining items from 1.3's deferred list (evening time-window cliff at 23:00–23:59; FR14 source-grep regex aliased-import evasion) are not owned by this story and remain deferred.
+- **One incidental upgrade.** Switched `status.HTTP_422_UNPROCESSABLE_ENTITY` → `status.HTTP_422_UNPROCESSABLE_CONTENT` (RFC 9110 rename; FastAPI 0.136.1 supports the new constant; old name is deprecated and emitted DeprecationWarning during tests). Functional behaviour identical; warning eliminated.
+- **`extra="forbid"` matters.** Without it, an unknown JSON key in a PATCH body (e.g. `{"foo": "bar"}`) would skate past Pydantic and reach `repository.update_task(**fields)`, which raises `ValueError` → 500 (not 422). Test `test_patch_unknown_field_returns_422` proves the API-boundary rejection.
+- **`completed` is NOT in the predicate, NOT filtered server-side.** Per Story 1.3 dev notes and this story's "completed filtering" section: list endpoint ships every task with `is_actionable` + `completed` independently. Story 1.5's NowView filters where `is_actionable === true && !completed`. Conflating them would block future "show me what I'd otherwise be doing" features.
+- **`exclude_none=True` semantics on PATCH.** `payload.model_dump(exclude_none=True)` forwards only fields the client gave a non-None value. This means a client sending `{"start_date": null}` to clear `start_date` will be silently filtered out — acceptable V1 limitation, not in scope for any current AC. Documented in story Anti-patterns; flagged for future stories that need null-clears.
+- **No FE work touched.** Frontend `api.ts` will consume this surface in Story 1.5; no shared models, no codegen, no auto-conversion — the snake_case wire contract is the durable interop artifact.
+- **Ruff format reformatted two new files.** `src/todomad/api/tasks.py` and `tests/test_api_tasks.py` — line-length nits (line-length=100 in `pyproject.toml`). Cosmetic only; behaviour unchanged.
+
 ### File List
+
+**New files:**
+- `backend/src/todomad/api/tasks.py`
+- `backend/tests/test_api_tasks.py`
+
+**Modified files:**
+- `backend/src/todomad/main.py` (lifespan + router include + CORS reformat)
+- `backend/src/todomad/domain/models.py` (added `RequestDevice`, `TaskCreate`, `TaskUpdate`, `TaskResponse`, shared `_validate_iso_date` helper, `field_validator`/`model_validator` imports)
+
+### Change Log
+
+- 2026-04-29: Implemented Story 1.4. Added API-boundary models in `domain/models.py` — `RequestDevice`, `TaskCreate`, `TaskUpdate`, `TaskResponse` with strict-mode + extra="forbid" config and `field_validator`/`model_validator` for ISO-date format and "at least one field" checks. Implemented `api/tasks.py` router with four handlers (POST/GET/PATCH/DELETE), naive-datetime guard via `_naive_now` Depends, list endpoint annotates each task with `is_actionable` + `reason_chip`. Wired `main.py` with FastAPI lifespan migration runner, tasks router under `/api`, CORSMiddleware. Wrote `tests/test_api_tasks.py` with 27 integration tests through FastAPI TestClient against tmp SQLite. Closed three Story 1.3 deferred-work items (malformed `start_date`, request-side `device="any"`, tz-aware `now`). Final: 72/72 pytest pass in 0.71s; ruff clean; manual smoke against `uvicorn` confirms `/docs`, POST→GET round-trip, `is_actionable`/`reason_chip` annotation, and 422 on missing/tz-aware query params.
+- 2026-04-29: Code review pass. Resolved three patch findings: (1) title validation — added `_validate_title` helper (strip + non-empty + 500-char cap) wired to `TaskCreate` and `TaskUpdate` via `field_validator`; (2) bare-date `now` rejection — `_naive_now` now also inspects raw query string for a `T` separator, so `?now=2026-04-29` is 422'd; (3) `task_id: Annotated[int, Path(gt=0)]` on PATCH/DELETE handlers, distinguishing invalid input from missing resource. 12 new tests added; full suite 84/84 in 0.59s; ruff clean. Two findings deferred (`null`-clear semantics; predicate ValueError on legacy malformed rows) — recorded in `deferred-work.md`.
+- 2026-04-29: Re-review pass. Resolved 5 follow-up patches: (1) title validator now also rejects titles consisting only of zero-width / control / format characters via `unicodedata.category` membership in `Cc/Cf/Mn/Zs/Zl/Zp`; (2) bare-date `now` guard switched from inverse `"T" not in raw` to explicit `_BARE_DATE` regex so lowercase-`t` and space-separator datetimes pass through; (3) `task_id` Path constraint now also has `le=2**63 - 1` upper bound, preventing OverflowError → raw 500 on huge integers; (4) `_validate_iso_date` now requires strict `YYYY-MM-DD` regex match, rejecting compact / ISO-week / ordinal forms that Python's relaxed parser accepted; (5) `test_post_persists_task` and `test_post_creates_task` strengthened to assert by id and validate `created_at`/`updated_at` against a strict wall-clock regex that enforces AC8's no-`Z`/no-offset constraint. 8 new tests added; full suite 92/92 in 0.69s; ruff clean.
+
+### Review Findings
+
+- [x] [Review][Patch] Title validation gap (empty / whitespace / unbounded length) — fixed: added shared `_validate_title` helper in `domain/models.py` (strips whitespace, rejects empty/whitespace-only, caps at 500 chars) wired into both `TaskCreate` and `TaskUpdate` via `field_validator("title", mode="after")`. New tests: `test_post_rejects_empty_title`, `test_post_rejects_whitespace_title`, `test_post_rejects_oversized_title`, `test_post_strips_title_whitespace`, `test_patch_rejects_empty_title`, `test_patch_rejects_whitespace_title`, `test_patch_strips_title_whitespace`. All pass.
+- [x] [Review][Patch] Bare-date `now` query strings silently accepted — fixed: `_naive_now` now also takes `Request` and inspects the raw `now` query string for a `T` separator; date-only strings like `2026-04-29` are 422'd. Test `test_get_rejects_bare_date_now` confirms.
+- [x] [Review][Patch] Path-param `task_id` accepts ≤0 integers [backend/src/todomad/api/tasks.py:81,95] — fixed: PATCH and DELETE handlers now type `task_id: Annotated[int, Path(gt=0)]`. New tests: `test_patch_rejects_zero_task_id`, `test_patch_rejects_negative_task_id`, `test_delete_rejects_zero_task_id`, `test_delete_rejects_negative_task_id`. All pass.
+
+- [x] [Review][Defer] PATCH cannot clear nullable fields via `{"start_date": null}` [backend/src/todomad/api/tasks.py:74] — deferred, explicit V1 limitation per story Dev Notes.
+- [x] [Review][Defer] Predicate `date.fromisoformat` raises on legacy malformed `start_date` rows [backend/src/todomad/domain/predicate.py:32] — deferred, defense-in-depth pre-existing concern.
+
+#### Re-review pass (2026-04-29)
+
+- [x] [Review][Patch] `_validate_title` accepted zero-width / control / format characters — fixed: rejection now also fires when every char of the stripped title falls in Unicode categories `Cc/Cf/Mn/Zs/Zl/Zp` (via `unicodedata.category`). New tests `test_post_rejects_zero_width_only_title`, `test_post_rejects_control_char_only_title`, plus a regression sanity check `test_post_accepts_unicode_title` (café/résumé/日本) to confirm legitimate non-ASCII still passes.
+- [x] [Review][Patch] Bare-date `now` guard incorrectly rejected valid ISO 8601 alternatives [backend/src/todomad/api/tasks.py:48] — fixed: replaced inverse `"T" not in raw` heuristic with explicit `_BARE_DATE` regex (`r"\d{4}-\d{2}-\d{2}"`) that fullmatches only the bare-date form. Lowercase-`t` separator and RFC 3339 space-separator now correctly pass through. New test `test_get_accepts_lowercase_t_now`; existing `test_get_rejects_bare_date_now` still green.
+- [x] [Review][Patch] `task_id` huge-integer overflow → raw 500 [backend/src/todomad/api/tasks.py:81,95] — fixed: PATCH and DELETE `task_id` now use `Annotated[int, Path(gt=0, le=2**63 - 1)]`, capping at SQLite's INT64 max. New tests `test_patch_rejects_overflow_task_id` and `test_delete_rejects_overflow_task_id` verify 422 (not 500) on `2**63`.
+- [x] [Review][Patch] `_validate_iso_date` over-permissive vs AC7 [backend/src/todomad/domain/models.py:35] — fixed: prepended `_DATE_PATTERN.fullmatch(r"\d{4}-\d{2}-\d{2}")` check before `date.fromisoformat`. Compact `20260429`, ISO-week `2026-W18-3`, and ordinal `2026-119` are now rejected at the boundary. New tests `test_post_rejects_compact_iso_date`, `test_post_rejects_iso_week_date`.
+- [x] [Review][Patch] Test assertions strengthened [backend/tests/test_api_tasks.py:69, 54] — `test_post_persists_task` now asserts the *posted id* appears in the GET list (not just any task with the same title); `test_post_creates_task` validates `created_at`/`updated_at` with a `_WALL_CLOCK_RE` helper that enforces AC8's no-`Z`, no-offset format.
