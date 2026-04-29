@@ -18,9 +18,9 @@ services:
     user: "${UID:-1001}:${GID:-1001}"
     volumes:
       # Host `./data` is the persistence boundary. Survives `docker compose down`.
-      # NOTE: on macOS/Windows (Docker Desktop, Rancher Desktop) the bind mount
-      # fails if `./data/` doesn't exist on the host. Run `mkdir -p data`
-      # before the first `docker compose up`. On Linux the daemon auto-creates.
+      # The directory is tracked in git via `data/.gitkeep` so a fresh clone
+      # already has the bind-mount source path on every host (Linux's daemon
+      # would auto-create it, but Docker Desktop / Rancher Desktop don't).
       - ./data:/data
     environment:
       # Mirror the Dockerfile defaults so operators see them in the compose

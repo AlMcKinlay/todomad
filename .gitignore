@@ -1,5 +1,9 @@
-# Application data (SQLite DB, settings JSON)
-data/
+# Application data (SQLite DB, settings JSON) — keep the directory tracked via
+# .gitkeep so `docker compose up` finds the bind-mount source path on a fresh
+# clone (Docker Desktop / Rancher Desktop don't auto-create it). Contents stay
+# ignored.
+data/*
+!data/.gitkeep
 
 # Environment files
 .env
