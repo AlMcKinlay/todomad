@@ -5,6 +5,12 @@ tests/
 .git/
 **/__pycache__/
 *.log
-.env
+**/.env
 .DS_Store
 dist/
+
+# BMad workflow artifacts and project documentation — neither is COPY'd into
+# the runtime image, so keep them out of the build context for faster builds.
+_bmad/
+_bmad-output/
+docs/

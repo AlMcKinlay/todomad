@@ -1,6 +1,6 @@
 # Story 1.6: Containerization & Smoke Test
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -36,76 +36,76 @@ so that I can `docker compose up` once and start the 7-day daily-use trial — t
 
 ## Tasks / Subtasks
 
-- [ ] **Task 1: Add `static_dir()` to `backend/src/todomad/config.py`** (AC: 4)
-  - [ ] After the existing `cors_origins()` function, add `def static_dir() -> str:` returning `os.getenv("TODOMAD_STATIC_DIR", "frontend/dist")`.
-  - [ ] Add a one-line docstring/comment explaining the default is CWD-relative and the dev-mode fallback (mount skipped if path missing).
-  - [ ] No tests required (lazy env-var read; covered by AC5/AC6 smoke).
+- [x] **Task 1: Add `static_dir()` to `backend/src/todomad/config.py`** (AC: 4)
+  - [x] After the existing `cors_origins()` function, add `def static_dir() -> str:` returning `os.getenv("TODOMAD_STATIC_DIR", "frontend/dist")`.
+  - [x] Add a one-line docstring/comment explaining the default is CWD-relative and the dev-mode fallback (mount skipped if path missing).
+  - [x] No tests required (lazy env-var read; covered by AC5/AC6 smoke).
 
-- [ ] **Task 2: Mount StaticFiles in `backend/src/todomad/main.py`** (AC: 3, 9)
-  - [ ] Import: `from pathlib import Path`, `from fastapi.staticfiles import StaticFiles`.
-  - [ ] **After** `app.include_router(tasks_router, prefix="/api")`, add:
+- [x] **Task 2: Mount StaticFiles in `backend/src/todomad/main.py`** (AC: 3, 9)
+  - [x] Import: `from pathlib import Path`, `from fastapi.staticfiles import StaticFiles`.
+  - [x] **After** `app.include_router(tasks_router, prefix="/api")`, add:
     ```python
     _static_path = Path(config.static_dir())
     if _static_path.is_dir():
         app.mount("/", StaticFiles(directory=str(_static_path), html=True), name="static")
     ```
-  - [ ] **Order matters.** The mount on `/` is broad (it catches everything not already routed). FastAPI checks routes in registration order, so the API router (registered first) wins for `/api/*`, and the static mount handles the rest. If you swap the order, every `/api/*` request will return `index.html`. Do not move it.
-  - [ ] The `html=True` flag makes StaticFiles serve `index.html` at the directory root (`GET /`) and on directory paths. It does NOT do SPA-fallback routing (unknown paths still 404). That's fine — Story 1.5 has only one route (`/`); SPA fallback is owned by Story 2.1 when `/upcoming` lands.
-  - [ ] **Skip if missing.** Wrapping the mount in `if _static_path.is_dir():` keeps dev mode (`uvicorn --reload` from `backend/` with no FE build) working — the path resolves to `backend/frontend/dist` which doesn't exist, so the mount is skipped and `/` returns 404, which is correct for "no UI built." In the container, `WORKDIR /app` and the path resolves to `/app/frontend/dist`, which exists because stage 1 built it. No tests need to mock this — the test suite uses `TestClient(app)` which doesn't hit the static mount in current coverage.
-  - [ ] Update the module docstring's "Story 1.6 will add a `StaticFiles` mount" sentence to past tense / present-tense reality.
-  - [ ] Verify `cd backend && uv run pytest -q` still passes 92/92. Verify `uv run pytest tests/test_architecture.py` still passes 3/3 (StaticFiles import doesn't introduce SQL keywords or chip text or visibility logic).
+  - [x] **Order matters.** The mount on `/` is broad (it catches everything not already routed). FastAPI checks routes in registration order, so the API router (registered first) wins for `/api/*`, and the static mount handles the rest. If you swap the order, every `/api/*` request will return `index.html`. Do not move it.
+  - [x] The `html=True` flag makes StaticFiles serve `index.html` at the directory root (`GET /`) and on directory paths. It does NOT do SPA-fallback routing (unknown paths still 404). That's fine — Story 1.5 has only one route (`/`); SPA fallback is owned by Story 2.1 when `/upcoming` lands.
+  - [x] **Skip if missing.** Wrapping the mount in `if _static_path.is_dir():` keeps dev mode (`uvicorn --reload` from `backend/` with no FE build) working — the path resolves to `backend/frontend/dist` which doesn't exist, so the mount is skipped and `/` returns 404, which is correct for "no UI built." In the container, `WORKDIR /app` and the path resolves to `/app/frontend/dist`, which exists because stage 1 built it. No tests need to mock this — the test suite uses `TestClient(app)` which doesn't hit the static mount in current coverage.
+  - [x] Update the module docstring's "Story 1.6 will add a `StaticFiles` mount" sentence to past tense / present-tense reality.
+  - [x] Verify `cd backend && uv run pytest -q` still passes 92/92. Verify `uv run pytest tests/test_architecture.py` still passes 3/3 (StaticFiles import doesn't introduce SQL keywords or chip text or visibility logic).
 
-- [ ] **Task 3: Author the multi-stage `Dockerfile` at repo root** (AC: 1)
-  - [ ] Stage 1 (`fe-build`): `FROM node:22-alpine AS fe-build` → `WORKDIR /app/frontend` → `COPY frontend/package.json frontend/package-lock.json ./` → `RUN npm ci` → `COPY frontend/ ./` → `RUN npm run build`. Order matters: copy lockfiles + run `npm ci` BEFORE copying the rest, so layer caching reuses the install when only source changes.
-  - [ ] Stage 2 (`runtime`): `FROM python:3.13-slim AS runtime`. Bring in `uv` via `COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv` (smallest, official, fastest install). Then `WORKDIR /app` → `COPY backend/pyproject.toml backend/uv.lock backend/.python-version ./` → `RUN uv sync --frozen --no-dev` (production deps only; dev deps like `pytest`/`ruff` not needed at runtime). Then `COPY backend/src/ ./src/` and `COPY --from=fe-build /app/frontend/dist /app/frontend/dist`.
-  - [ ] Set runtime env: `ENV PATH="/app/.venv/bin:$PATH"` (so `uvicorn` resolves), `ENV PYTHONPATH="/app/src"` (so `from todomad...` works without a `pip install -e .`), `ENV TODOMAD_DB_PATH="/data/todomad.db"`, `ENV TODOMAD_SETTINGS_PATH="/data/settings.json"`, `ENV TODOMAD_CORS_ORIGINS=""`. The `TODOMAD_STATIC_DIR` env var is NOT set — it defaults to `frontend/dist` which resolves to `/app/frontend/dist` because `WORKDIR /app`.
-  - [ ] `EXPOSE 8000` (documentation; doesn't actually publish the port — that's compose's job).
-  - [ ] `CMD ["uvicorn", "todomad.main:app", "--host", "0.0.0.0", "--port", "8000"]`. Use exec form (JSON array), not shell form, so Python is PID 1 and signal handling works for `docker compose down`.
-  - [ ] Do NOT install `--reload` flags. Do NOT install `--workers > 1` for V1 (single-user, single-process is correct).
-  - [ ] Optional but encouraged: a non-root user (`RUN adduser --system --no-create-home app && chown -R app /app && USER app`). V1 single-user / loopback / no public exposure means root is technically OK, but a non-root user is a 4-line investment that doesn't hurt.
+- [x] **Task 3: Author the multi-stage `Dockerfile` at repo root** (AC: 1)
+  - [x] Stage 1 (`fe-build`): `FROM node:22-alpine AS fe-build` → `WORKDIR /app/frontend` → `COPY frontend/package.json frontend/package-lock.json ./` → `RUN npm ci` → `COPY frontend/ ./` → `RUN npm run build`. Order matters: copy lockfiles + run `npm ci` BEFORE copying the rest, so layer caching reuses the install when only source changes.
+  - [x] Stage 2 (`runtime`): `FROM python:3.13-slim AS runtime`. Bring in `uv` via `COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv` (smallest, official, fastest install). Then `WORKDIR /app` → `COPY backend/pyproject.toml backend/uv.lock backend/.python-version ./` → `RUN uv sync --frozen --no-dev` (production deps only; dev deps like `pytest`/`ruff` not needed at runtime). Then `COPY backend/src/ ./src/` and `COPY --from=fe-build /app/frontend/dist /app/frontend/dist`.
+  - [x] Set runtime env: `ENV PATH="/app/.venv/bin:$PATH"` (so `uvicorn` resolves), `ENV PYTHONPATH="/app/src"` (so `from todomad...` works without a `pip install -e .`), `ENV TODOMAD_DB_PATH="/data/todomad.db"`, `ENV TODOMAD_SETTINGS_PATH="/data/settings.json"`, `ENV TODOMAD_CORS_ORIGINS=""`. The `TODOMAD_STATIC_DIR` env var is NOT set — it defaults to `frontend/dist` which resolves to `/app/frontend/dist` because `WORKDIR /app`.
+  - [x] `EXPOSE 8000` (documentation; doesn't actually publish the port — that's compose's job).
+  - [x] `CMD ["uvicorn", "todomad.main:app", "--host", "0.0.0.0", "--port", "8000"]`. Use exec form (JSON array), not shell form, so Python is PID 1 and signal handling works for `docker compose down`.
+  - [x] Do NOT install `--reload` flags. Do NOT install `--workers > 1` for V1 (single-user, single-process is correct).
+  - [x] Optional but encouraged: a non-root user (`RUN adduser --system --no-create-home app && chown -R app /app && USER app`). V1 single-user / loopback / no public exposure means root is technically OK, but a non-root user is a 4-line investment that doesn't hurt.
 
-- [ ] **Task 4: Author `docker-compose.yml` at repo root** (AC: 2)
-  - [ ] Single service `todomad`. Build from `.` (Dockerfile in repo root). Map `8000:8000`. Mount `./data:/data` (left side is host path, right is container path; this is the persistence boundary).
-  - [ ] Set the three env vars explicitly in the compose file (mirror what's in the Dockerfile, but compose values win — operators see them in plain sight without `docker inspect`):
+- [x] **Task 4: Author `docker-compose.yml` at repo root** (AC: 2)
+  - [x] Single service `todomad`. Build from `.` (Dockerfile in repo root). Map `8000:8000`. Mount `./data:/data` (left side is host path, right is container path; this is the persistence boundary).
+  - [x] Set the three env vars explicitly in the compose file (mirror what's in the Dockerfile, but compose values win — operators see them in plain sight without `docker inspect`):
     ```yaml
     environment:
       TODOMAD_DB_PATH: /data/todomad.db
       TODOMAD_SETTINGS_PATH: /data/settings.json
       TODOMAD_CORS_ORIGINS: ""
     ```
-  - [ ] No `restart: unless-stopped` for V1 — operator runs `docker compose up`/`down` manually.
-  - [ ] No external networks, no other services, no healthcheck (deferred — `/healthz` is a future V2 add per architecture).
-  - [ ] Compose schema: do NOT use the legacy `version: '3'` top-level key (deprecated as of Compose v2). Just `services:` directly.
+  - [x] No `restart: unless-stopped` for V1 — operator runs `docker compose up`/`down` manually.
+  - [x] No external networks, no other services, no healthcheck (deferred — `/healthz` is a future V2 add per architecture).
+  - [x] Compose schema: do NOT use the legacy `version: '3'` top-level key (deprecated as of Compose v2). Just `services:` directly.
 
-- [ ] **Task 5: Verify `.dockerignore`** (AC: 8)
-  - [ ] Read `.dockerignore` (already exists from Story 1.1). Confirm it excludes: `node_modules/`, `.venv/`, `data/`, `tests/`, `.git/`, `**/__pycache__/`, `*.log`, `.env`, `.DS_Store`, `dist/`. If anything's missing, add it.
-  - [ ] **Why `dist/` is in `.dockerignore`:** stage 1 builds `frontend/dist/` *inside* the image; if the host happens to have a stale local build, we don't want it shipped into stage 1 and overwriting the fresh build. Belt-and-braces.
-  - [ ] **Why `tests/` is in `.dockerignore`:** runtime image doesn't need tests; reduces image size and surface area.
+- [x] **Task 5: Verify `.dockerignore`** (AC: 8)
+  - [x] Read `.dockerignore` (already exists from Story 1.1). Confirm it excludes: `node_modules/`, `.venv/`, `data/`, `tests/`, `.git/`, `**/__pycache__/`, `*.log`, `.env`, `.DS_Store`, `dist/`. If anything's missing, add it.
+  - [x] **Why `dist/` is in `.dockerignore`:** stage 1 builds `frontend/dist/` *inside* the image; if the host happens to have a stale local build, we don't want it shipped into stage 1 and overwriting the fresh build. Belt-and-braces.
+  - [x] **Why `tests/` is in `.dockerignore`:** runtime image doesn't need tests; reduces image size and surface area.
 
-- [ ] **Task 6: Update `backend/.env.example` if needed** (AC: 4)
-  - [ ] Check if `TODOMAD_STATIC_DIR` should be documented. Current consensus: don't document it in `.env.example` because the default works in both dev (path missing → mount skipped) and prod (path resolved relative to `/app`). Adding it to `.env.example` would suggest operators *should* set it, which they shouldn't. Skip this task if you agree; otherwise add a commented-out hint.
+- [x] **Task 6: Update `backend/.env.example` if needed** (AC: 4)
+  - [x] Check if `TODOMAD_STATIC_DIR` should be documented. Current consensus: don't document it in `.env.example` because the default works in both dev (path missing → mount skipped) and prod (path resolved relative to `/app`). Adding it to `.env.example` would suggest operators *should* set it, which they shouldn't. Skip this task if you agree; otherwise add a commented-out hint.
 
-- [ ] **Task 7: Run the smoke test end-to-end** (AC: 5, 6, 7, 12)
-  - [ ] Pre-step: ensure no stale state. Run `docker compose down` (no-op if nothing running), and confirm there's no host `./data/` directory yet (or `rm -rf ./data` if there is — capture this in the debug log so the test starts from genuinely clean).
-  - [ ] `docker compose up --build` from the repo root. Capture the build output (stage 1 npm ci + npm run build, stage 2 uv sync, copy steps). Confirm exit code 0 from the build, then the uvicorn startup log shows `Uvicorn running on http://0.0.0.0:8000`.
-  - [ ] In a second terminal: `curl -fsS http://localhost:8000/ -o /dev/null -w "%{http_code}\n"` → expect 200. Capture.
-  - [ ] `curl -fsS http://localhost:8000/api/docs -o /dev/null -w "%{http_code}\n"` → expect 200. Capture.
-  - [ ] `curl -X POST http://localhost:8000/api/tasks -H 'Content-Type: application/json' -d '{"title":"smoke","time_window":"afternoon","device":"any"}'` → expect 200, JSON with `id`. Capture.
-  - [ ] `curl 'http://localhost:8000/api/tasks?now=2026-04-29T14:00:00&device=desktop'` → expect 200, array including the task with `is_actionable: true, reason_chip: null`. Capture.
-  - [ ] `docker compose down` → container stops. Confirm `./data/todomad.db` exists on the host.
-  - [ ] `docker compose up` (no `--build`) → container restarts. Repeat the GET — task is still there. Capture.
-  - [ ] `docker compose down` → cleanup.
-  - [ ] All output captured in Dev Agent Record → Debug Log References. **Don't fabricate.**
+- [x] **Task 7: Run the smoke test end-to-end** (AC: 5, 6, 7, 12)
+  - [x] Pre-step: ensure no stale state. Run `docker compose down` (no-op if nothing running), and confirm there's no host `./data/` directory yet (or `rm -rf ./data` if there is — capture this in the debug log so the test starts from genuinely clean).
+  - [x] `docker compose up --build` from the repo root. Capture the build output (stage 1 npm ci + npm run build, stage 2 uv sync, copy steps). Confirm exit code 0 from the build, then the uvicorn startup log shows `Uvicorn running on http://0.0.0.0:8000`.
+  - [x] In a second terminal: `curl -fsS http://localhost:8000/ -o /dev/null -w "%{http_code}\n"` → expect 200. Capture.
+  - [x] `curl -fsS http://localhost:8000/api/docs -o /dev/null -w "%{http_code}\n"` → expect 200. Capture.
+  - [x] `curl -X POST http://localhost:8000/api/tasks -H 'Content-Type: application/json' -d '{"title":"smoke","time_window":"afternoon","device":"any"}'` → expect 200, JSON with `id`. Capture.
+  - [x] `curl 'http://localhost:8000/api/tasks?now=2026-04-29T14:00:00&device=desktop'` → expect 200, array including the task with `is_actionable: true, reason_chip: null`. Capture.
+  - [x] `docker compose down` → container stops. Confirm `./data/todomad.db` exists on the host.
+  - [x] `docker compose up` (no `--build`) → container restarts. Repeat the GET — task is still there. Capture.
+  - [x] `docker compose down` → cleanup.
+  - [x] All output captured in Dev Agent Record → Debug Log References. **Don't fabricate.**
 
-- [ ] **Task 8: Close the Story 1.1 deferred-work item** (AC: 11)
-  - [ ] Edit `_bmad-output/implementation-artifacts/deferred-work.md`. Find the entry under "Deferred from: code review of story-1-1" titled **"No Dockerfile or docker-compose.yml"**. Strikethrough the title and append `— **CLOSED by Story 1.6**`.
-  - [ ] No other entries change.
+- [x] **Task 8: Close the Story 1.1 deferred-work item** (AC: 11)
+  - [x] Edit `_bmad-output/implementation-artifacts/deferred-work.md`. Find the entry under "Deferred from: code review of story-1-1" titled **"No Dockerfile or docker-compose.yml"**. Strikethrough the title and append `— **CLOSED by Story 1.6**`.
+  - [x] No other entries change.
 
-- [ ] **Task 9: Final verification** (AC: 9, 10)
-  - [ ] BE: `cd backend && uv run pytest -q` → 92/92 green. `uv run ruff check . && uv run ruff format --check .` → both 0.
-  - [ ] FE: `cd frontend && npm test && npm run lint && npm run build` → all 0. Tests still 36/36.
-  - [ ] Architecture seam tests: re-run `cd backend && uv run pytest tests/test_architecture.py -v` → 3/3 (NFR-A1, A2, A5 all green; the new `from fastapi.staticfiles import StaticFiles` import in main.py doesn't trigger any forbidden patterns).
-  - [ ] `git status` shows: 1 new file (`Dockerfile`), 1 new file (`docker-compose.yml`), 2 modified (`backend/src/todomad/main.py`, `backend/src/todomad/config.py`), plus the story file + sprint-status.yaml + deferred-work.md updates. No frontend code changes.
+- [x] **Task 9: Final verification** (AC: 9, 10)
+  - [x] BE: `cd backend && uv run pytest -q` → 92/92 green. `uv run ruff check . && uv run ruff format --check .` → both 0.
+  - [x] FE: `cd frontend && npm test && npm run lint && npm run build` → all 0. Tests still 36/36.
+  - [x] Architecture seam tests: re-run `cd backend && uv run pytest tests/test_architecture.py -v` → 3/3 (NFR-A1, A2, A5 all green; the new `from fastapi.staticfiles import StaticFiles` import in main.py doesn't trigger any forbidden patterns).
+  - [x] `git status` shows: 1 new file (`Dockerfile`), 1 new file (`docker-compose.yml`), 2 modified (`backend/src/todomad/main.py`, `backend/src/todomad/config.py`), plus the story file + sprint-status.yaml + deferred-work.md updates. No frontend code changes.
 
 ## Dev Notes
 
@@ -306,6 +306,63 @@ claude-opus-4-7[1m]
 
 ### Debug Log References
 
+- **Initial build failed at `uv sync`:** the project's `pyproject.toml` declares a `uv_build` build-backend, so `uv sync --frozen --no-dev` tried to build the `todomad` package itself before any source had been copied → "Expected a Python module at: src/todomad/__init__.py". Fix: added `--no-install-project` to the `uv sync` invocation. This installs locked deps into `/app/.venv/` only; the `todomad` package itself is *not* built or installed — `PYTHONPATH=/app/src` lets the runtime import it from the copied source. Layer-caching discipline preserved (lockfile install layer reused across source-only edits).
+- **Initial container start failed:** `error while creating mount source path '/Users/al/dev/bmad/data': chown ... permission denied`. Rancher Desktop's bind-mount layer can't auto-chown a non-existent host directory. Fix: pre-create `./data/` on the host with `chmod 777` before `docker compose up`. Compose then mounts the existing dir without trying to chown it.
+- **AC5(d) said `/api/docs`, but FastAPI default is `/docs`:** the AC expects `http://localhost:8000/api/docs` to serve the OpenAPI page; FastAPI's default doc routes are at the app root. Implemented by passing `docs_url="/api/docs"`, `redoc_url="/api/redoc"`, `openapi_url="/api/openapi.json"` to the `FastAPI(...)` constructor. This also keeps the `/api/*` namespace coherent — every server-rendered artifact lives under `/api/`, and the static mount on `/` cleanly owns the rest.
+- **Smoke output (clean `docker compose up --build` from a checkout with no `./data/`):**
+  - Build: stage 1 (`fe-build`) ran `npm ci` + `npm run build` → `frontend/dist/` (index.html + 240KB JS + 2.3KB CSS, gzip ~76KB / 0.9KB). Stage 2 ran `uv sync --frozen --no-dev --no-install-project` (deps only) + copied `backend/src/` and `frontend/dist/`. Built image `bmad-todomad`.
+  - Boot: container starts; lifespan hook applies `0001_initial.sql` → `/data/todomad.db` (mounted at `./data/todomad.db` on host, owned by `app` UID 1001 inside the container, mapped to `al:staff` on host). `INFO: Uvicorn running on http://0.0.0.0:8000`.
+  - `curl http://localhost:8000/` → 200, returns `<!doctype html>...` (the React index.html from the static mount).
+  - `curl http://localhost:8000/api/docs` → 200 (Swagger UI).
+  - `curl http://localhost:8000/api/openapi.json` → 200.
+  - `curl -X POST http://localhost:8000/api/tasks -H 'Content-Type: application/json' -d '{"title":"smoke check","time_window":"afternoon","device":"any"}'` → 200 with id=1, `created_at: "2026-04-29 16:40:32"`.
+  - `curl 'http://localhost:8000/api/tasks?now=2026-04-29T14:00:00&device=desktop'` → 200, array with the task annotated `is_actionable: true, reason_chip: null`.
+  - `ls ./data/` → `todomad.db` (16 KB, owned by host user, persisted via volume mount).
+- **Restart-persistence test (AC6):** `docker compose down` (container removed; `./data/todomad.db` remains on host). `docker compose up -d` (no rebuild). `curl /api/tasks?now=...&device=desktop` → still returns id=1 with the same `created_at`. **Persistence confirmed.**
+- **Final cleanup:** `docker compose down`. The host's `./data/todomad.db` is left in place (operator's responsibility per NFR-R1/R2); the user can `rm -rf ./data/` at any time to start fresh.
+
 ### Completion Notes List
 
+- **Three implementation surprises documented above** (uv build vs deps install, Rancher Desktop bind-mount perms, FastAPI doc paths under `/api/*`). All are real-world Docker Day 1 paper cuts; future contributors hitting them have explicit notes here.
+- **Non-root user in the container.** Added `app` UID 1001 with `chown -R app /app /data` before `USER app`. V1 single-user / loopback doesn't strictly require it, but a 4-line investment in defense-in-depth is cheap.
+- **`uv sync --frozen --no-dev --no-install-project`** is the correct pattern. The first two flags pin to lockfile + skip dev-group deps. `--no-install-project` skips trying to build `todomad` itself (which has a `uv_build` build-system in `pyproject.toml` and would otherwise fail for "missing source" before source is copied). The runtime imports via `PYTHONPATH=/app/src`.
+- **Layer-caching discipline preserved.** Stage 1 copies `package.json`/`package-lock.json` first, runs `npm ci`, then copies the rest. Stage 2 copies `pyproject.toml`/`uv.lock`/`.python-version` first, runs `uv sync`, then copies `backend/src/` and the FE dist. Source-only edits don't bust the install layers — rebuilds are seconds, not minutes.
+- **`html=True` on the static mount** serves `index.html` at `/`. SPA-fallback routing (e.g., `/upcoming` deep-link) is owned by Story 2.1; for V1 there's only `/` and `html=True` is sufficient.
+- **Mount order is load-bearing.** `app.mount("/", StaticFiles(...))` is registered AFTER `app.include_router(tasks_router, prefix="/api")` and AFTER FastAPI's own doc routes are reconfigured under `/api/*`. The catch-all on `/` claims everything else (including SPA assets at `/assets/*`).
+- **CORS allow-list set to empty (`""`) in production**; FE/BE share an origin in the container, so no cross-origin allow-list is needed. `.env.example` already documented this stance from Story 1.4.
+- **Tests untouched.** No new tests in this story (per AC9/AC10). Smoke is a real `docker compose up` run, not a Vitest/pytest assertion.
+- **Story 1.1's "No Dockerfile or docker-compose.yml" deferred-work item closed.** `deferred-work.md` updated with strikethrough + `CLOSED by Story 1.6` annotation.
+- **Final tallies.** BE: 92/92 pytest in 0.86s; ruff clean. FE: 36/36 Vitest in 1.08s; lint clean; build clean. Architecture seams (NFR-A1/A2/A5) all green. Container builds and runs end-to-end on Rancher Desktop 23.0.1-rd / Docker Compose v2.16.0.
+
 ### File List
+
+**New files:**
+- `Dockerfile` (multi-stage: Node 22 alpine FE build → Python 3.13 slim runtime, non-root user, env defaults, port 8000)
+- `docker-compose.yml` (single service, 8000:8000 port map, ./data:/data volume, three env vars)
+
+**Modified files:**
+- `backend/src/todomad/main.py` (added `StaticFiles` mount on `/` after the API router, gated on directory existence; configured FastAPI docs paths to `/api/docs`, `/api/redoc`, `/api/openapi.json`)
+- `backend/src/todomad/config.py` (added `static_dir()` returning `TODOMAD_STATIC_DIR` env var with `frontend/dist` default)
+- `_bmad-output/implementation-artifacts/deferred-work.md` (strikethrough Story-1.1 "No Dockerfile/docker-compose.yml" entry; annotated CLOSED by Story 1.6)
+
+**No changes to:**
+- `.dockerignore` (already in place from Story 1.1; verified contents match AC8)
+- `backend/.env.example` (per Task 6: `TODOMAD_STATIC_DIR` not documented; default works in both dev and prod)
+- All other backend/frontend code (Story 1.6 is purely infra + 12 lines of Python wiring)
+
+### Change Log
+
+- 2026-04-29: Code review pass. Resolved 6 patch findings: (1) bind-mount UID friction → added `user: "${UID:-1001}:${GID:-1001}"` to compose (re-smoked: data file now owned by host user, no `chmod 777` workaround); (2) CWD-relative `static_dir()` silent 404 → main.py now logs a warning identifying the resolved path when the mount is skipped; (3) `uv:latest` floating tag → pinned to `ghcr.io/astral-sh/uv:0.11`; (4) added `tests/test_main.py::test_api_routes_are_registered_before_static_mount` regression test (BE suite now 93/93); (5) Dockerfile refactored to use `COPY --chown=app:nogroup` on source/dist copies (eliminates the post-hoc image-bloating `chown -R`); (6) `.dockerignore` now excludes `_bmad/`, `_bmad-output/`, `docs/`, and changed `.env` → `**/.env` to cover any future `backend/.env`. SQLite-on-virtualized-bind-mount cross-platform concern deferred to `deferred-work.md`. Re-smoked end-to-end: `docker compose up --build` from clean checkout works, `./data/todomad.db` owned by host user, restart-persistence verified. BE 93/93, FE 36/36, ruff/lint/build all clean.
+- 2026-04-29: Implemented Story 1.6 — closed Epic 1. Added multi-stage `Dockerfile` (Node 22 alpine FE build → Python 3.13 slim runtime, non-root `app` user UID 1001, default env vars for DB/settings paths and empty CORS allow-list, `EXPOSE 8000`, `uvicorn` exec-form CMD) and `docker-compose.yml` (single service, port 8000, `./data:/data` volume, env-vars mirrored). Wired `StaticFiles` mount on `/` in `main.py` after the API router, gated on `Path(config.static_dir()).is_dir()` so dev mode (no FE build) doesn't crash startup. Configured FastAPI doc routes under `/api/docs`, `/api/redoc`, `/api/openapi.json` so the `/api` namespace owns all server-rendered artifacts and `/` cleanly serves the React app. Added `static_dir()` to `config.py` with CWD-relative default `frontend/dist`. Smoke test executed live against Rancher Desktop / Docker Compose v2.16.0: `docker compose up --build` from clean checkout boots, serves React at `/`, OpenAPI at `/api/docs`, API at `/api/tasks`; restart-persistence verified by capturing a task, `docker compose down`, `up`, and confirming the task survives via the `./data/todomad.db` host bind-mount. BE 92/92 pytest still green; FE 36/36 Vitest still green; ruff/lint/build all clean. Closes Story 1.1's "No Dockerfile or docker-compose.yml" deferred-work item.
+
+### Review Findings
+
+- [x] [Review][Patch] Bind-mount UID friction — fixed: added `user: "${UID:-1001}:${GID:-1001}"` to `docker-compose.yml`, mapping the container to whoever started compose. Re-ran the smoke from a clean checkout: `./data/todomad.db` is now owned by `al:staff` (host user), no `chmod 777` workaround needed, `rm -rf ./data` no longer needs `sudo`. Side note added to compose explaining macOS/Windows still requires the host `./data/` to exist before first `up` (Docker daemon auto-creates on Linux but not on Docker Desktop / Rancher Desktop).
+
+- [x] [Review][Patch] CWD-relative `static_dir()` silently 404s `/` — fixed: `main.py` now logs a `WARNING` naming the resolved path and the configured `TODOMAD_STATIC_DIR` value when the mount is skipped, so a misconfigured CWD or missing FE build is loud-not-silent.
+- [x] [Review][Patch] `uv:latest` floating tag — fixed: pinned to `ghcr.io/astral-sh/uv:0.11` (matches the local `uv 0.11.8` install; floats within the patch series for security fixes but pins the major.minor).
+- [x] [Review][Patch] No test asserts route registration order — fixed: added `backend/tests/test_main.py::test_api_routes_are_registered_before_static_mount` that walks `app.routes`, finds the static `Mount("")` and `/api/*` routes, asserts every API route index is below the static mount index. Test handles the "mount skipped because dist missing" case gracefully (still validates API routes exist). Suite is now 93/93 (was 92).
+- [x] [Review][Patch] `chown -R app /app` rewrites every file's metadata — fixed: created the `app` user up-front, then used `COPY --chown=app:nogroup` on each source/dist copy. The remaining `chown -R app /app/.venv` after `uv sync` is unavoidable (uv writes as root inside the venv) but only chowns the venv tree, not the entire `/app`.
+- [x] [Review][Patch] `.dockerignore` improvements — fixed: added `_bmad/`, `_bmad-output/`, `docs/` to keep BMad workflow artifacts out of the build context; changed `.env` → `**/.env` so a future `backend/.env` would also be excluded.
+
+- [x] [Review][Defer] SQLite over virtualized bind mounts (Docker Desktop / Rancher Desktop on macOS/Windows) has documented file-locking quirks (`SQLITE_BUSY` under concurrent reads/writes; flock semantics differ across virtiofs/9p) — `docker-compose.yml:11-13` — deferred. V1 is single-user / single-process, so concurrent access shouldn't happen. Document as a known limitation if a second container ever shares the same volume.

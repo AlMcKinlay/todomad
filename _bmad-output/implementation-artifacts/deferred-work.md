@@ -1,5 +1,9 @@
 # Deferred Work
 
+## Deferred from: code review of story-1-6 (2026-04-29)
+
+- **SQLite over virtualized bind mounts on macOS/Windows hosts** — `docker-compose.yml:11-13` — Docker Desktop and Rancher Desktop use virtualized filesystems (gRPC FUSE / virtiofs / 9p) for bind mounts on non-Linux hosts. SQLite has documented file-locking issues over these layers (`SQLITE_BUSY` under concurrent reads/writes; flock semantics differ from native ext4/APFS). V1 single-user / single-process is unlikely to hit it, but a second `docker compose run` against the same `./data:/data` volume — or a future story that introduces a worker process — will misbehave. Document the constraint when we get closer to multi-process or backup workflows.
+
 ## Deferred from: code review of story-1-5 (2026-04-29)
 
 - **Architecture seam regex is bypassable on FE side (mirrors BE limitation)** — `frontend/src/architecture.test.ts:14-18` uses `["']` quote-only matching; backtick template literals (`` `morning only` ``), JSX text content (`<span>morning only</span>`), and string-concatenation forms (`'morning ' + 'only'`) all evade detection. Mirrors the open Story-1.1 deferred-work item "Architecture seam test hardening" — harden FE and BE together when the project does a hardening pass.
@@ -30,4 +34,4 @@
 - **External anchors missing `rel="noopener noreferrer"`** — 6 occurrences in `frontend/src/App.tsx`. Anchors will be removed when Story 1.5 replaces demo content.
 - **Architecture seam test hardening** — NFR-A1 regex evades f-strings/comments/`cursor.execute`/non-`sqlite3` drivers; NFR-A2 misses `async def`, classes, lambdas, naming synonyms; NFR-A5 misses case variants and f-strings; `.pyi` files not scanned. Harden incrementally as Stories 1.2–1.6 add real code; vacuous-pass authorized by Dev Notes for now.
 - **`load_dotenv()` and `cors_origins()` evaluated at module import** — partially addressed by Story 1.4's lifespan pattern (migrations no longer run at import); `cors_origins()` is still read at app construction, but tests bypass CORS entirely so the Story-1.1 concern is mostly closed. Revisit only if a test needs to override CORS origins.
-- **No `Dockerfile` or `docker-compose.yml`** — `.dockerignore` shipped without container files. Story 1.6 owns containerization.
+- ~~**No `Dockerfile` or `docker-compose.yml`**~~ — **CLOSED by Story 1.6** (multi-stage `Dockerfile` at repo root + `docker-compose.yml`; `docker compose up --build` from a clean checkout boots the container, migrates the DB, serves the React app at `/`, and tasks persist across `docker compose down`/`up` via the `./data:/data` volume mount).

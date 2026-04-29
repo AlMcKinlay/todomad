@@ -1,0 +1,32 @@
+# Local-run convenience for todomad. One service, one port, one volume.
+# `docker compose up --build` from a clean checkout is the entire deploy.
+#
+# Note: no `version:` key — Compose v2 schema deprecated it.
+
+services:
+  todomad:
+    build: .
+    ports:
+      - "8000:8000"
+    # Map container UID/GID to the host user. The Dockerfile bakes in a
+    # non-root `app` user (UID 1001), but the bind-mounted `./data` directory
+    # carries the *host* ownership at runtime — if the host UID doesn't match
+    # the in-image UID, SQLite gets EACCES on the first migration write.
+    # Setting `user: "${UID:-1001}:${GID:-1001}"` makes the container run as
+    # whoever started compose, so files end up owned by the host user and
+    # `rm -rf ./data` doesn't need sudo.
+    user: "${UID:-1001}:${GID:-1001}"
+    volumes:
+      # Host `./data` is the persistence boundary. Survives `docker compose down`.
+      # NOTE: on macOS/Windows (Docker Desktop, Rancher Desktop) the bind mount
+      # fails if `./data/` doesn't exist on the host. Run `mkdir -p data`
+      # before the first `docker compose up`. On Linux the daemon auto-creates.
+      - ./data:/data
+    environment:
+      # Mirror the Dockerfile defaults so operators see them in the compose
+      # file (no `docker inspect` archaeology).
+      TODOMAD_DB_PATH: /data/todomad.db
+      TODOMAD_SETTINGS_PATH: /data/settings.json
+      # FE/BE share an origin in this container — no cross-origin allow-list
+      # is needed in production.
+      TODOMAD_CORS_ORIGINS: ""
