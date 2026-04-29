@@ -7,6 +7,7 @@
 # (Story 1.5 contexted to ready-for-dev on 2026-04-29)
 # (Story 1.5 implemented and moved to review on 2026-04-29)
 # (Story 1.5 reviewed and moved to done on 2026-04-29)
+# (Story 1.6 contexted to ready-for-dev on 2026-04-29)
 # project: todomad
 # project_key: NOKEY
 # tracking_system: file-system
@@ -55,7 +56,7 @@ development_status:
   1-3-predicate-and-chip-vocabulary-test-first: done
   1-4-task-crud-api-and-list-endpoint-with-predicate-annotation: done
   1-5-now-view-with-task-capture-edit-complete-and-delete: done
-  1-6-containerization-and-smoke-test: backlog
+  1-6-containerization-and-smoke-test: ready-for-dev
   epic-1-retrospective: optional
 
   epic-2: backlog
