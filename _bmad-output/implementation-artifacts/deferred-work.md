@@ -1,5 +1,11 @@
 # Deferred Work
 
+## Deferred from: code review of story-1-5 (2026-04-29)
+
+- **Architecture seam regex is bypassable on FE side (mirrors BE limitation)** — `frontend/src/architecture.test.ts:14-18` uses `["']` quote-only matching; backtick template literals (`` `morning only` ``), JSX text content (`<span>morning only</span>`), and string-concatenation forms (`'morning ' + 'only'`) all evade detection. Mirrors the open Story-1.1 deferred-work item "Architecture seam test hardening" — harden FE and BE together when the project does a hardening pass.
+- **`api.ts` does not try/catch `response.json()` and renders unbounded error bodies raw** — `frontend/src/api.ts:67-69, 88, 96` calls `response.json()` without guarding `SyntaxError`, and `ApiError.body` is rendered into `<div role="alert">{error}</div>` without truncation. V1 stance is single-user, loopback, controlled BE — corp-portal HTML responses or massive error pages are unlikely. Defense-in-depth: wrap each `.json()` in try/catch yielding `ApiError(status, 'malformed JSON')`, and truncate `error.body` to ~500 chars before rendering.
+- **iPad in landscape misclassifies as `'desktop'`** — `frontend/src/context.ts:32` — modern iPadOS UA strings masquerade as Mac (no `iPad`/`Mobile` token) and landscape viewport ≥768 fails the `<768` check, so a touch tablet flunks both signals despite FR29's intent. Story 3.1's demo controls give a transient override; Story 4.1's settings persistence will give a durable override. Only flag as a real bug if the iPad case becomes a primary user device.
+
 ## Deferred from: code review of story-1-4 (2026-04-29)
 
 - **PATCH cannot clear nullable fields via `{"start_date": null}`** — `payload.model_dump(exclude_none=True)` filters None values out of the update set, and the `model_validator` rejects all-None bodies as 422 ("no fields to update"). A client sending `{"start_date": null}` to clear `start_date` therefore gets either silent drop or a confusing 422. Acceptable V1 limitation per story Dev Notes "Anti-patterns" section. If FE in Story 1.5+ needs null-clears, migrate the PATCH handler to `payload.model_dump(exclude_unset=True)` and have clients omit fields they don't want to change. (`backend/src/todomad/api/tasks.py:74`)
